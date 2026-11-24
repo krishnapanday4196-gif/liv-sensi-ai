@@ -14,9 +14,9 @@
   <link rel="icon" type="image/png" href="/assets/images/livsensi_icon_192.png">
   <title>Research Dashboard – Liv-Sensi</title>
   
-  <link rel="stylesheet" href="/assets/css/design-system.css?v=2.6">
-  <link rel="stylesheet" href="/assets/css/animations.css?v=2.6">
-  <link rel="stylesheet" href="/assets/css/components.css?v=2.6">
+  <link rel="stylesheet" href="/assets/css/design-system.css?v=2.9">
+  <link rel="stylesheet" href="/assets/css/animations.css?v=2.9">
+  <link rel="stylesheet" href="/assets/css/components.css?v=2.9">
 
   <style>
     *, *::before, *::after {
@@ -194,49 +194,45 @@
         font-size: 1.05rem !important;
       }
 
-      /* Proportional Tables for Mobile Devices */
-      .architecture-table,
-      .audit-table,
-      .data-table {
+      /* Responsive Tables for Mobile Devices - Full Content Preserved */
+      .data-table-wrapper {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        box-sizing: border-box !important;
+      }
+
+      .architecture-table {
+        width: 100% !important;
+        min-width: 520px !important;
+        table-layout: auto !important;
+      }
+      .architecture-table th, .architecture-table td {
+        padding: 0.6rem 0.65rem !important;
+        font-size: 0.78rem !important;
+        line-height: 1.35 !important;
+        white-space: nowrap !important;
+      }
+      .architecture-table .badge {
+        font-size: 0.7rem !important;
+        padding: 0.22rem 0.5rem !important;
+        white-space: nowrap !important;
+        display: inline-block !important;
+      }
+
+      .audit-table {
         width: 100% !important;
         min-width: 100% !important;
         table-layout: fixed !important;
       }
-      .architecture-table th, .architecture-table td {
-        padding: 0.4rem 0.2rem !important;
-        font-size: 0.68rem !important;
-        line-height: 1.25 !important;
-        white-space: normal !important;
-        word-break: break-word !important;
-      }
-      .architecture-table th:nth-child(1), .architecture-table td:nth-child(1) {
-        width: 30% !important;
-        padding-left: 0.3rem !important;
-      }
-      .architecture-table th:nth-child(2), .architecture-table td:nth-child(2) {
-        width: 17% !important;
-        text-align: center !important;
-      }
-      .architecture-table th:nth-child(3), .architecture-table td:nth-child(3) {
-        width: 25% !important;
-      }
-      .architecture-table th:nth-child(4), .architecture-table td:nth-child(4) {
-        width: 28% !important;
-        padding-right: 0.3rem !important;
-        text-align: right !important;
-      }
-      .architecture-table .badge {
-        font-size: 0.58rem !important;
-        padding: 0.12rem 0.25rem !important;
-        white-space: nowrap !important;
-        letter-spacing: 0 !important;
-        display: inline-block !important;
-      }
-
       .audit-table th, .audit-table td {
-        padding: 0.45rem 0.25rem !important;
-        font-size: 0.7rem !important;
-        line-height: 1.25 !important;
+        padding: 0.55rem 0.4rem !important;
+        font-size: 0.74rem !important;
+        line-height: 1.3 !important;
         white-space: normal !important;
         word-break: break-word !important;
       }
@@ -274,34 +270,26 @@
         padding: 0.5rem 0.4rem 5rem !important;
       }
       .dashboard-metrics-grid {
-        gap: 0.4rem !important;
+        gap: 0.45rem !important;
       }
       .metric-tile {
-        padding: 0.55rem 0.4rem !important;
+        padding: 0.65rem 0.5rem !important;
       }
       .metric-tile-value {
-        font-size: 1.25rem !important;
+        font-size: 1.3rem !important;
       }
       .metric-tile-label {
-        font-size: 0.62rem !important;
+        font-size: 0.66rem !important;
       }
       .metric-tile-header .badge {
-        font-size: 0.58rem !important;
-        padding: 0.12rem 0.35rem !important;
+        font-size: 0.6rem !important;
+        padding: 0.12rem 0.4rem !important;
       }
       .metric-tile-sub {
-        font-size: 0.6rem !important;
+        font-size: 0.62rem !important;
       }
       .card {
-        padding: 0.65rem 0.45rem !important;
-      }
-      .architecture-table th, .architecture-table td {
-        font-size: 0.62rem !important;
-        padding: 0.35rem 0.15rem !important;
-      }
-      .audit-table th, .audit-table td {
-        font-size: 0.65rem !important;
-        padding: 0.35rem 0.2rem !important;
+        padding: 0.75rem 0.55rem !important;
       }
     }
   </style>
@@ -319,7 +307,7 @@
           <div class="hv-brand-mark">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M12 5v14"/></svg>
           </div>
-          <div class="hv-brand-name">LIV-SENSI <span>AI</span></div>
+          <div class="hv-brand-name"><span>LIV&#8209;SENSI</span>&nbsp;<span>AI</span></div>
         </a>
       </div>
 
@@ -438,6 +426,11 @@
             <a href="models.html" class="btn btn-secondary btn-sm">Full Laboratory &rarr;</a>
           </div>
 
+          <div class="table-scroll-hint mobile-only-inline" style="font-size:0.75rem; color:var(--color-primary); font-weight:600; margin-bottom:0.5rem; display:flex; align-items:center; gap:0.4rem; background:rgba(129,45,128,0.06); padding:0.35rem 0.65rem; border-radius:6px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 8L22 12L18 16"/><path d="M6 8L2 12L6 16"/><path d="M2 12H22"/></svg>
+            <span>Swipe horizontally to view full matrix &amp; citations</span>
+          </div>
+
           <div class="data-table-wrapper">
             <table class="data-table architecture-table">
               <thead>
@@ -452,44 +445,44 @@
                 <tr>
                   <td><strong>DenseNet-121</strong></td>
                   <td>7.0M</td>
-                  <td>US Class.</td>
-                  <td><span class="badge badge-verified">Active</span></td>
+                  <td>US Classification</td>
+                  <td><span class="badge badge-verified">Active Baseline</span></td>
                 </tr>
                 <tr>
                   <td><strong>Multi-Scale CNN</strong></td>
                   <td>Custom</td>
-                  <td>NAFLD US</td>
-                  <td><span class="badge badge-literature">Literature</span></td>
+                  <td>NAFLD Ultrasound</td>
+                  <td><span class="badge badge-literature">Literature (PMID: 34097226)</span></td>
                 </tr>
                 <tr>
                   <td><strong>VGG19</strong></td>
                   <td>143.7M</td>
-                  <td>Multi US</td>
-                  <td><span class="badge badge-literature">Literature</span></td>
+                  <td>Multi-class US</td>
+                  <td><span class="badge badge-literature">Literature (Villanueva)</span></td>
                 </tr>
                 <tr>
                   <td><strong>VGG16</strong></td>
                   <td>138.4M</td>
-                  <td>US Stack</td>
+                  <td>Ultrasound Stack</td>
                   <td><span class="badge badge-experimental">Implemented</span></td>
                 </tr>
                 <tr>
                   <td><strong>ResNet50V2</strong></td>
                   <td>25.6M</td>
-                  <td>ResNet</td>
+                  <td>Parenchymal ResNet</td>
                   <td><span class="badge badge-experimental">Implemented</span></td>
                 </tr>
                 <tr>
                   <td><strong>DenseNet-201</strong></td>
                   <td>20.0M</td>
-                  <td>Dense US</td>
+                  <td>Dense Ultrasound</td>
                   <td><span class="badge badge-not-trained">Not Trained</span></td>
                 </tr>
                 <tr>
-                  <td><strong><span class="desktop-only">Inception-ResNet-v2</span><span class="mobile-only-inline">Incept-ResNet</span></strong></td>
+                  <td><strong>Inception-ResNet-v2</strong></td>
                   <td>55.8M</td>
-                  <td>Multimodal</td>
-                  <td><span class="badge badge-not-implemented">Not Impl.</span></td>
+                  <td>Multi-modal Stack</td>
+                  <td><span class="badge badge-not-implemented">Not Implemented</span></td>
                 </tr>
               </tbody>
             </table>
@@ -545,8 +538,8 @@
     </main>
   </div>
 
-  <script src="/assets/js/navigation.js"></script>
-  <script src="/assets/js/app.js?v=2.7"></script>
+  <script src="/assets/js/navigation.js?v=2.9"></script>
+  <script src="/assets/js/app.js?v=2.9"></script>
   <!-- Mobile Native App Bottom Navigation Bar -->
   <nav class="mobile-bottom-nav">
     <a href="/index.html" class="mobile-nav-tab">

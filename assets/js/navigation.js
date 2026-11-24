@@ -9,14 +9,19 @@ document.addEventListener('DOMContentLoaded', () => {
   const backdrop = document.querySelector('.sidebar-backdrop');
 
   if (sidebar && btnToggleSidebar) {
-    // If mobile or tablet, remove collapsed state completely
-    if (window.innerWidth <= 1024) {
-      sidebar.classList.remove('collapsed');
-    } else {
-      // Restore saved state for desktop
-      const isCollapsed = localStorage.getItem('hv_sidebar_collapsed') === 'true';
-      if (isCollapsed) sidebar.classList.add('collapsed');
+    function syncSidebarMode() {
+      if (window.innerWidth <= 1024) {
+        sidebar.classList.remove('collapsed');
+      } else {
+        sidebar.classList.remove('open');
+        if (backdrop) backdrop.classList.remove('active');
+        const isCollapsed = localStorage.getItem('hv_sidebar_collapsed') === 'true';
+        if (isCollapsed) sidebar.classList.add('collapsed');
+        else sidebar.classList.remove('collapsed');
+      }
     }
+    syncSidebarMode();
+    window.addEventListener('resize', syncSidebarMode);
 
     btnToggleSidebar.addEventListener('click', () => {
       if (window.innerWidth <= 1024) {
