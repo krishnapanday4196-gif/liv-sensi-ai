@@ -592,6 +592,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <html>
       <head>
         <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <base href="${window.location.origin}/">
         <title>Quantum Clinical Report - ${escapeHtml(patientId)}</title>
         <style>
@@ -850,6 +851,13 @@ document.addEventListener('DOMContentLoaded', () => {
             display: flex;
             justify-content: space-between;
             align-items: center;
+          }
+          @media screen and (max-width: 600px) {
+            body { padding: 10px; font-size: 11px; }
+            .hero-banner { padding: 12px 14px; }
+            .hero-title { font-size: 18px; }
+            .images-grid { grid-template-columns: 1fr; }
+            table.q-table { font-size: 9.5px; }
           }
           @media print {
             body { padding: 0 !important; }

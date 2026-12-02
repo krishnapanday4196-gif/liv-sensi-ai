@@ -111,10 +111,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // 5. Clean Service Worker: unregister legacy interceptors to guarantee 0ms overhead & instant direct CDN loads on mobile
+  // 5. Clean Service Worker & stale mobile caches: guarantee 0ms overhead & fresh Vercel updates
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.getRegistrations().then(regs => {
       regs.forEach(reg => reg.unregister());
+    }).catch(() => {});
+  }
+  if ('caches' in window) {
+    caches.keys().then(keys => {
+      keys.forEach(key => caches.delete(key));
     }).catch(() => {});
   }
 
