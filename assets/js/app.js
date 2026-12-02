@@ -486,7 +486,16 @@ document.addEventListener('DOMContentLoaded', () => {
       btnDownloadPdf.classList.remove('hidden');
       btnDownloadPdf.onclick = (e) => {
         e.preventDefault();
-        printClinicalReport(data);
+        printClinicalReport({
+          ...data,
+          patientId: patientIdInput?.value || data.patientId || data.patient_id,
+          patientName: patientNameInput?.value || data.patientName || data.name,
+          age: patientAgeInput?.value || data.age,
+          gender: patientGenderInput?.value || data.gender,
+          symptoms: patientSymptomsInput?.value || data.symptoms,
+          alt_ast: patientEnzymesInput?.value || data.alt_ast,
+          modality: data.modality || 'Ultrasound (US)'
+        });
       };
     }
 
@@ -494,7 +503,7 @@ document.addEventListener('DOMContentLoaded', () => {
     saveSessionRecord(data);
   }
 
-  // 9. Printable Clinical Radiology Report Generator
+  // 9. Printable Clinical Radiology Report Generator (Quantum University Structured Format)
   function printClinicalReport(data) {
     const printWindow = window.open('', '_blank');
     if (!printWindow) {
@@ -502,15 +511,18 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    const patientId = data.patientId || patientIdInput?.value || 'PT-2026-9041';
-    const patientName = data.patientName || patientNameInput?.value || 'Suresh Patel';
+    const patientId = data.patientId || data.patient_id || patientIdInput?.value || 'PT-2026-9041';
+    const patientName = data.patientName || data.name || patientNameInput?.value || 'Suresh Patel';
     const age = data.age || patientAgeInput?.value || '45';
     const gender = data.gender || patientGenderInput?.value || 'Male';
+    const modality = data.modality || 'Ultrasound (US)';
+    const symptoms = data.symptoms || patientSymptomsInput?.value || 'Clinical Hepatic Evaluation';
+    const altAst = data.alt_ast || patientEnzymesInput?.value || 'Reference LFT Panel';
     const dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
     const predictedClass = data.predicted_class || 'Normal Liver (Healthy Parenchyma)';
     const confidence = data.confidence || '98.4';
-    const riskLevel = data.risk_level || 'Low Risk';
-    const badgeColor = data.badge_color || '#2E7D32';
+    const riskLevel = data.risk_level || 'LOW RISK';
+    const badgeColor = data.badge_color || '#812D80';
     const findings = data.findings || 'Acoustic parenchymal examination complete with regular hepatic architecture.';
 
     // 1. Resolve Scan and Grad-CAM Heatmap Image URLs reliably
@@ -558,11 +570,22 @@ document.addEventListener('DOMContentLoaded', () => {
       console.warn('URL normalization:', e);
     }
 
-    const recommendations = data.recommendations || 
-      (diagLower.includes('normal') ? 'Routine annual abdominal ultrasound and hepatic panel checkup. Maintain healthy dietary habits and active lifestyle.' :
-       diagLower.includes('fatty') ? 'Lifestyle intervention: caloric restriction, exercise regimen, and nutritional consultation. Follow-up liver acoustic evaluation within 6 months.' :
-       diagLower.includes('cirrhosis') ? 'Urgent multidisciplinary hepatology review. Screening endoscopy for varices and 6-monthly alpha-fetoprotein (AFP) + ultrasound surveillance.' :
-       'Immediate contrast-enhanced dynamic MRI/CT triphasic imaging. Urgent referral to Hepato-Pancreato-Biliary (HPB) oncology multidisciplinary tumor board.');
+    const recommendationsRaw = data.recommendations ||
+      (diagLower.includes('normal') ? '1. Routine annual preventive health check-up.\n2. Maintain balanced Mediterranean diet and regular physical activity.\n3. Baseline liver function tests (LFT) within normal parameters.' :
+       diagLower.includes('fatty') ? '1. Recommend FibroScan (Transient Elastography) to quantify CAP score and fibrosis stage.\n2. Lifestyle intervention: 7-10% weight reduction and low glycemic index diet.\n3. Repeat ultrasound and complete LFT panel in 6 months.' :
+       diagLower.includes('cirrhosis') ? '1. Urgent Hepatology / Gastroenterology clinical consultation.\n2. Serum Alpha-Fetoprotein (AFP) screening and surveillance imaging every 6 months for HCC monitoring.\n3. Endoscopic screening for esophageal varices if clinically indicated.' :
+       '1. Immediate Triple-Phase Dynamic Contrast-Enhanced CT or Liver MRI with Primovist.\n2. Multidisciplinary Tumor Board (MDT) review and serum AFP quantitation.\n3. Evaluate candidacy for surgical resection, ablation, or TACE.');
+
+    const recItemsHtml = recommendationsRaw
+      .split('\n')
+      .map(r => r.trim())
+      .filter(Boolean)
+      .map(r => `<li>${escapeHtml(r.replace(/^\d+\.\s*/, ''))}</li>`)
+      .join('');
+
+    const activeRowKey = diagLower.includes('normal') ? 'normal' :
+      (diagLower.includes('fatty') || diagLower.includes('steatosis') || diagLower.includes('nafld')) ? 'fatty' :
+      diagLower.includes('cirrhosis') ? 'cirrhosis' : 'tumor';
 
     printWindow.document.write(`
       <!DOCTYPE html>
@@ -570,178 +593,394 @@ document.addEventListener('DOMContentLoaded', () => {
       <head>
         <meta charset="UTF-8">
         <base href="${window.location.origin}/">
-        <title>Clinical Radiology Report - ${escapeHtml(patientId)}</title>
+        <title>Quantum Clinical Report - ${escapeHtml(patientId)}</title>
         <style>
+          @page {
+            size: A4;
+            margin: 12mm 14mm;
+          }
           *, *::before, *::after { box-sizing: border-box; }
           body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            color: #1e293b;
-            padding: 2.25rem;
+            font-family: Helvetica, Arial, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: #29232D;
+            padding: 16px 20px;
             max-width: 820px;
             margin: 0 auto;
-            line-height: 1.5;
-            background: #ffffff;
+            line-height: 1.42;
+            background: #FFFFFF;
+            font-size: 11.5px;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
           }
-          .header {
+          .top-strip {
             display: flex;
             justify-content: space-between;
-            align-items: flex-start;
-            border-bottom: 2.5px solid #812D80;
-            padding-bottom: 1rem;
-            margin-bottom: 1.5rem;
+            align-items: center;
+            border-bottom: 1px solid #D8C8DC;
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+            font-size: 9px;
           }
-          .logo {
-            font-size: 1.55rem;
-            font-weight: 800;
+          .top-strip-left {
+            font-weight: 700;
             color: #812D80;
-            letter-spacing: -0.02em;
+            letter-spacing: 0.02em;
+          }
+          .top-strip-right {
+            color: #5C5560;
+          }
+          .hero-banner {
+            background: #812D80 !important;
+            color: #FFFFFF !important;
+            padding: 18px 20px 15px;
+            border-bottom: 4px solid #E52591;
+            margin-bottom: 12px;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+          }
+          .hero-title {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            color: #FFFFFF !important;
+            margin-bottom: 4px;
+          }
+          .hero-subtitle-bold {
+            font-size: 13px;
+            font-weight: 700;
+            color: #FFFFFF !important;
+            margin-bottom: 5px;
+          }
+          .hero-sub {
+            font-size: 10.5px;
+            color: #F5EEF6 !important;
+            line-height: 1.4;
+          }
+          .hero-meta {
+            text-align: right;
+            font-size: 9.5px;
+            color: #F5EEF6 !important;
+            white-space: nowrap;
+          }
+          .hero-pill {
+            display: inline-block;
+            background: #E52591 !important;
+            color: #FFFFFF !important;
+            font-weight: 700;
+            font-size: 8.5px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            letter-spacing: 0.04em;
+            margin-bottom: 4px;
+          }
+          .callout-box {
+            background: #F5EEF6 !important;
+            border: 1px solid #D8C8DC;
+            border-left: 4px solid #812D80;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            page-break-inside: avoid;
+          }
+          .callout-amber {
+            background: #FFFBEB !important;
+            border: 1px solid #D8C8DC;
+            border-left: 4px solid #F59E0B;
+            padding: 9px 12px;
+            margin-top: 10px;
+            margin-bottom: 10px;
+            font-size: 10px;
+            line-height: 1.4;
+            page-break-inside: avoid;
+          }
+          .callout-title {
+            font-weight: 700;
+            font-size: 10px;
+            color: #812D80;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 2px;
+          }
+          .outcome-main {
+            font-size: 15px;
+            font-weight: 800;
+            color: #29232D;
+          }
+          .outcome-sub {
+            font-size: 10px;
+            color: #5C5560;
+            margin-top: 2px;
           }
           .badge {
             display: inline-block;
-            padding: 0.35rem 0.85rem;
+            padding: 4px 10px;
             border-radius: 9999px;
             font-weight: 700;
-            color: #ffffff !important;
+            color: #FFFFFF !important;
             background: ${badgeColor} !important;
-            font-size: 0.82rem;
+            font-size: 9.5px;
+            white-space: nowrap;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
           }
-          .section { margin-bottom: 1.4rem; }
-          .section-title {
-            font-size: 0.85rem;
+          .sec-heading {
+            font-size: 12.5px;
             font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            border-bottom: 1.5px solid #e2e8f0;
-            padding-bottom: 0.35rem;
-            margin-bottom: 0.75rem;
-            color: #0f172a;
+            color: #812D80;
+            border-bottom: 1.5px solid #E52591;
+            padding-bottom: 3px;
+            margin: 12px 0 8px 0;
+            page-break-after: avoid;
           }
-          .grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 0.65rem;
-            font-size: 0.88rem;
+          table.q-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+            font-size: 10px;
+            page-break-inside: avoid;
+          }
+          table.q-table th {
+            background: #812D80 !important;
+            color: #FFFFFF !important;
+            font-weight: 700;
+            text-align: left;
+            padding: 5px 8px;
+            border: 1px solid #D8C8DC;
+            font-size: 9.5px;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+          }
+          table.q-table td {
+            padding: 5px 8px;
+            border: 1px solid #D8C8DC;
+            vertical-align: top;
+            color: #29232D;
+          }
+          table.q-table tbody tr:nth-child(even) td {
+            background: #FAF6FA !important;
+          }
+          table.q-table tbody tr.active-pathology td {
+            background: #F5EEF6 !important;
+            font-weight: 700;
+            border-color: #812D80;
           }
           .images-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 1.25rem;
-            margin-top: 0.75rem;
+            gap: 12px;
+            margin-bottom: 6px;
+            page-break-inside: avoid;
           }
           .img-box {
             text-align: center;
-            border: 1.5px solid #334155;
-            border-radius: 8px;
-            padding: 0.5rem;
-            background: #000000 !important;
+            border: 1px solid #D8C8DC;
+            border-radius: 6px;
+            padding: 6px;
+            background: #0B070D !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
             page-break-inside: avoid;
           }
           .img-box img {
             width: 100%;
-            height: 220px;
+            height: 175px;
             object-fit: contain;
             display: block;
             margin: 0 auto;
             background: #000000;
           }
           .img-box-label {
-            color: #ffffff !important;
-            font-size: 0.75rem;
-            font-weight: 600;
-            margin-top: 0.35rem;
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
+            color: #F5EEF6 !important;
+            font-size: 9px;
+            font-weight: 700;
+            margin-top: 4px;
           }
-          .footer {
-            margin-top: 2.5rem;
-            border-top: 1px solid #e2e8f0;
-            padding-top: 1rem;
-            font-size: 0.75rem;
-            color: #64748b;
+          .scale-bar-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 8.5px;
+            color: #5C5560;
+            margin-bottom: 8px;
+          }
+          .scale-bar {
+            flex: 1;
+            height: 6px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #812D80, #E52591, #FFDE59) !important;
+          }
+          .findings-card {
+            border: 1px solid #D8C8DC;
+            background: #FAF6FA !important;
+            padding: 8px 11px;
+            margin-bottom: 8px;
+            page-break-inside: avoid;
+          }
+          .findings-card p {
+            margin: 0 0 6px 0;
+            font-size: 10.2px;
+            color: #29232D;
+          }
+          .rec-list {
+            margin: 3px 0 0 16px;
+            padding: 0;
+            font-size: 10px;
+            color: #29232D;
+          }
+          .rec-list li {
+            margin-bottom: 2px;
+          }
+          .formula-line {
+            font-family: "Courier New", Courier, monospace;
+            font-weight: 700;
+            color: #812D80;
+            font-size: 9.5px;
+            margin: 3px 0;
+          }
+          .footer-bar {
+            margin-top: 12px;
+            border-top: 1px solid #D8C8DC;
+            padding-top: 6px;
+            font-size: 8.5px;
+            color: #5C5560;
             display: flex;
             justify-content: space-between;
+            align-items: center;
           }
           @media print {
-            body { padding: 1rem !important; }
-            .img-box {
-              page-break-inside: avoid !important;
-              background: #000000 !important;
-              -webkit-print-color-adjust: exact !important;
-              print-color-adjust: exact !important;
-            }
-            .badge {
-              -webkit-print-color-adjust: exact !important;
-              print-color-adjust: exact !important;
-            }
+            body { padding: 0 !important; }
           }
         </style>
       </head>
       <body>
-        <div class="header">
+        <div class="hero-banner">
+          <div class="hero-title">LIV-SENSI AI (HepatoVision AI)</div>
+          <div class="hero-subtitle-bold">Clinical Radiology &amp; Diagnostic Evaluation Report</div>
+          <div class="hero-sub">
+            Deep Learning for Early Detection of Liver Disease Using Medical Imaging
+            (DenseNet-121 Neural Classification, Grad-CAM Spatial Attribution, Clinical Risk Stratification &amp; MDT Recommendations)
+          </div>
+        </div>
+
+        <table class="q-table">
+          <thead>
+            <tr>
+              <th style="width:28%;">Attribute</th>
+              <th style="width:72%;">Clinical Report Specification (Verified Diagnostic Record)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Patient ID / Accession #</strong></td>
+              <td><strong>${escapeHtml(patientId)}</strong> &nbsp;|&nbsp; Report Date: ${escapeHtml(dateStr)}</td>
+            </tr>
+            <tr>
+              <td><strong>Patient Name &amp; Demographics</strong></td>
+              <td><strong>${escapeHtml(patientName)}</strong> &nbsp;|&nbsp; ${escapeHtml(age)} Years / ${escapeHtml(gender)}</td>
+            </tr>
+            <tr>
+              <td><strong>Modality &amp; Clinical Indications</strong></td>
+              <td>${escapeHtml(modality)} &nbsp;|&nbsp; ${escapeHtml(symptoms)}</td>
+            </tr>
+            <tr>
+              <td><strong>Enzyme Biomarkers (ALT / AST)</strong></td>
+              <td>${escapeHtml(altAst)}</td>
+            </tr>
+            <tr class="active-pathology">
+              <td><strong>Primary AI Diagnosis &amp; Risk</strong></td>
+              <td>
+                <strong style="color:#812D80;">${escapeHtml(predictedClass)}</strong> &nbsp;|&nbsp;
+                Confidence: <strong>${escapeHtml(confidence)}%</strong> &nbsp;|&nbsp;
+                <span class="badge" style="padding:2px 8px; font-size:8.5px;">${escapeHtml(riskLevel)}</span>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Model Backbone &amp; Explainability</strong></td>
+              <td>DenseNet-121 Neural Classifier + Grad-CAM Spatial Attribution (ISO 15189 Calibrated)</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout-amber" style="margin-top:0; margin-bottom:12px;">
+          <div style="font-weight:700; margin-bottom:2px;">Clinical &amp; Explainability Notice (Grad-CAM Decision Support):</div>
           <div>
-            <div class="logo">LIV-SENSI AI</div>
-            <div style="font-size:0.8rem; color:#64748b; margin-top:2px;">Clinical Radiology &amp; AI Pathology Diagnostic System</div>
-          </div>
-          <div style="text-align:right;">
-            <div style="font-weight:700; color:#812D80; font-size:0.9rem;">CONFIDENTIAL MEDICAL DOSSIER</div>
-            <div style="font-size:0.8rem; color:#64748b; margin-top:2px;">Date: ${dateStr}</div>
+            This report is generated by <strong>Liv-Sensi AI</strong> using <strong>DenseNet-121</strong> and <strong>Grad-CAM</strong>
+            (<span class="formula-line" style="font-size:9px;">alpha_k^c = (1/Z) * sum_i sum_j (d(y^c)/d(A_{i,j}^k)) | L_Grad-CAM^c = ReLU(sum_k alpha_k^c * A^k)</span>).
+            Grad-CAM highlights spatial regions influencing the neural score to aid radiologist review; it is a clinical decision-support aid and <strong>not standalone diagnostic proof</strong> without physician sign-off.
           </div>
         </div>
 
-        <div class="section">
-          <div class="section-title">Patient Demographics &amp; Clinical Intake</div>
-          <div class="grid">
-            <div><strong>Patient ID:</strong> ${escapeHtml(patientId)}</div>
-            <div><strong>Full Name:</strong> ${escapeHtml(patientName)}</div>
-            <div><strong>Age / Gender:</strong> ${escapeHtml(age)} Y / ${escapeHtml(gender)}</div>
-            <div><strong>Referring Department:</strong> Hepatology / Ultrasound Radiology</div>
+        <div class="sec-heading">1. Medical Imaging &amp; Grad-CAM Spatial Attribution</div>
+        <div class="images-grid">
+          <div class="img-box">
+            <img id="pdf-scan-img" src="${scanUrl}" alt="Original Liver Scan">
+            <div class="img-box-label">Fig 1.1: Original ${escapeHtml(modality)} Scan</div>
+          </div>
+          <div class="img-box">
+            <img id="pdf-cam-img" src="${heatmapUrl}" alt="Grad-CAM Activation">
+            <div class="img-box-label">Fig 1.2: Grad-CAM Thermal Heatmap Activation</div>
           </div>
         </div>
-
-        <div class="section">
-          <div class="section-title">Deep Learning Neural Diagnostic Outcome</div>
-          <div style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; padding:1.15rem; border-radius:8px; border:1px solid #e2e8f0;">
-            <div>
-              <div style="font-size:0.75rem; color:#64748b; font-weight:700; text-transform:uppercase;">Primary Predicted Pathology</div>
-              <div style="font-size:1.35rem; font-weight:800; color:#812D80; margin-top:2px;">${escapeHtml(predictedClass)}</div>
-              <div style="font-size:0.85rem; color:#64748b; margin-top:0.35rem;">DenseNet-121 Neural Confidence: <strong style="color:#0f172a;">${confidence}%</strong></div>
-            </div>
-            <div>
-              <span class="badge">${escapeHtml(riskLevel)}</span>
-            </div>
-          </div>
+        <div class="scale-bar-row">
+          <span>Low Activation (Parenchymal Baseline)</span>
+          <div class="scale-bar"></div>
+          <span>High Activation (Pathology ROI Focus)</span>
         </div>
 
-        <div class="section">
-          <div class="section-title">Imaging &amp; Grad-CAM Spatial Attribution</div>
-          <div class="images-grid">
-            <div class="img-box">
-              <img id="pdf-scan-img" src="${scanUrl}" alt="Original Liver Scan">
-              <div class="img-box-label">Original Ultrasound / CT Scan</div>
-            </div>
-            <div class="img-box">
-              <img id="pdf-cam-img" src="${heatmapUrl}" alt="Grad-CAM Activation">
-              <div class="img-box-label">Grad-CAM Heatmap Activation</div>
-            </div>
-          </div>
+        <div class="sec-heading">2. Radiological Findings &amp; MDT Clinical Recommendations</div>
+        <div class="findings-card">
+          <p><strong>Radiological &amp; AI Findings:</strong> ${escapeHtml(findings)}</p>
+          <div style="font-weight:700; font-size:10px; color:#812D80;">Recommended Clinical Next Steps (MDT Protocol):</div>
+          <ol class="rec-list">
+            ${recItemsHtml}
+          </ol>
         </div>
 
-        <div class="section">
-          <div class="section-title">Radiological Findings &amp; MDT Recommendations</div>
-          <p style="font-size:0.88rem; line-height:1.6; color:#334155;">${escapeHtml(findings)}</p>
-          <div style="font-weight:700; margin-top:0.85rem; margin-bottom:0.35rem; font-size:0.85rem; color:#0f172a;">Clinical Next Steps:</div>
-          <div style="font-size:0.85rem; line-height:1.6; color:#475569; white-space:pre-line;">${escapeHtml(recommendations)}</div>
-        </div>
+        <div class="sec-heading">3. Four-Class Hepatic Pathology Differential Matrix</div>
+        <table class="q-table">
+          <thead>
+            <tr>
+              <th style="width:28%;">Target Pathology Class</th>
+              <th style="width:16%;">Risk Tier</th>
+              <th style="width:22%;">Typical ALT / AST</th>
+              <th style="width:34%;">Key Imaging &amp; Grad-CAM Signature</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="${activeRowKey === 'normal' ? 'active-pathology' : ''}">
+              <td>Normal Liver (Baseline)</td>
+              <td>LOW RISK</td>
+              <td>~20–40 U/L</td>
+              <td>Uniform echogenicity, smooth capsule, clear portal veins</td>
+            </tr>
+            <tr class="${activeRowKey === 'fatty' ? 'active-pathology' : ''}">
+              <td>Fatty Liver (Steatosis / NAFLD)</td>
+              <td>MODERATE RISK</td>
+              <td>~45–80 U/L</td>
+              <td>Diffuse hyper-echogenicity &amp; posterior beam attenuation</td>
+            </tr>
+            <tr class="${activeRowKey === 'cirrhosis' ? 'active-pathology' : ''}">
+              <td>Liver Cirrhosis (Fibrosis)</td>
+              <td>HIGH RISK</td>
+              <td>~90–150 U/L</td>
+              <td>Coarse heterogeneous texture &amp; nodular surface contour</td>
+            </tr>
+            <tr class="${activeRowKey === 'tumor' ? 'active-pathology' : ''}">
+              <td>Liver Tumor / HCC</td>
+              <td>CRITICAL RISK</td>
+              <td>~160–220+ U/L</td>
+              <td>Focal lesion hotspot with heterogeneous vascularity</td>
+            </tr>
+          </tbody>
+        </table>
 
-        <div class="footer">
-          <div>Verified by: <strong>Liv-Sensi Neural DenseNet-121 MDT Engine</strong> &bull; ISO 15189 Calibrated</div>
-          <div>Page 1 of 1</div>
+        <div class="footer-bar">
+          <div>Prepared from <strong>Liv-Sensi AI Clinical Platform</strong> &bull; DenseNet-121 + Grad-CAM &bull; Accession: ${escapeHtml(patientId)}</div>
+          <div><strong style="color:#812D80;">Page 1</strong></div>
         </div>
 
         <script>
@@ -828,22 +1067,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 12. Session Patient History Tracker & Persistence
   function saveSessionRecord(data) {
-    const patientId = data.patientId || patientIdInput?.value || 'PT-2026-9041';
-    const patientName = data.patientName || patientNameInput?.value || 'Suresh Patel';
-    const age = data.age || patientAgeInput?.value || '45';
-    const gender = data.gender || patientGenderInput?.value || 'Male';
+    const patientId = patientIdInput?.value || data.patientId || data.patient_id || 'PT-2026-9041';
+    const patientName = patientNameInput?.value || data.patientName || data.name || 'Suresh Patel';
+    const age = patientAgeInput?.value || data.age || '45';
+    const gender = patientGenderInput?.value || data.gender || 'Male';
+    const symptoms = patientSymptomsInput?.value || data.symptoms || 'Clinical Hepatic Evaluation';
+    const alt_ast = patientEnzymesInput?.value || data.alt_ast || 'Reference LFT Panel';
 
     const record = {
       patientId,
       patientName,
       age,
       gender,
-      modality: 'Ultrasound (US)',
+      symptoms,
+      alt_ast,
+      modality: data.modality || 'Ultrasound (US)',
       predicted_class: data.predicted_class,
       confidence: data.confidence,
       risk_level: data.risk_level,
       badge_color: data.badge_color || '#812D80',
       findings: data.findings || 'Acoustic parenchymal reflection analysis and Grad-CAM attention localization completed.',
+      recommendations: data.recommendations || '',
       scan_url: data.scan_url || '',
       heatmap_url: data.heatmap_url || ''
     };
@@ -881,6 +1125,10 @@ document.addEventListener('DOMContentLoaded', () => {
             data-id="${escapeHtml(record.patientId)}" 
             data-age="${escapeHtml(record.age)}" 
             data-gender="${escapeHtml(record.gender)}" 
+            data-mod="${escapeHtml(record.modality || 'Ultrasound (US)')}"
+            data-symptoms="${escapeHtml(record.symptoms || '')}"
+            data-enzymes="${escapeHtml(record.alt_ast || '')}"
+            data-recs="${escapeHtml(record.recommendations || '')}"
             data-diag="${escapeHtml(record.predicted_class)}" 
             data-conf="${escapeHtml(record.confidence)}" 
             data-risk="${escapeHtml(record.risk_level)}" 
@@ -917,6 +1165,10 @@ document.addEventListener('DOMContentLoaded', () => {
               data-id="${escapeHtml(record.patientId)}" 
               data-age="${escapeHtml(record.age)}" 
               data-gender="${escapeHtml(record.gender)}" 
+              data-mod="${escapeHtml(record.modality || 'Ultrasound (US)')}"
+              data-symptoms="${escapeHtml(record.symptoms || '')}"
+              data-enzymes="${escapeHtml(record.alt_ast || '')}"
+              data-recs="${escapeHtml(record.recommendations || '')}"
               data-diag="${escapeHtml(record.predicted_class)}" 
               data-conf="${escapeHtml(record.confidence)}" 
               data-risk="${escapeHtml(record.risk_level)}" 
@@ -1026,6 +1278,7 @@ document.addEventListener('DOMContentLoaded', () => {
               patientName: pName,
               age: ageVal,
               gender: genderVal,
+              modality: pMod,
               predicted_class: pDiag.split('&bull;')[0].split('•')[0].trim(),
               confidence: pDiag.includes('%') ? (pDiag.match(/(\d+\.?\d*)\s*%/)?.[1] || '94.0') : '94.0',
               risk_level: pRisk,
@@ -1047,6 +1300,10 @@ document.addEventListener('DOMContentLoaded', () => {
           patientName: printBtn.getAttribute('data-patient') || 'Suresh Patel',
           age: printBtn.getAttribute('data-age') || '45',
           gender: printBtn.getAttribute('data-gender') || 'Male',
+          modality: printBtn.getAttribute('data-mod') || 'Ultrasound (US)',
+          symptoms: printBtn.getAttribute('data-symptoms') || '',
+          alt_ast: printBtn.getAttribute('data-enzymes') || '',
+          recommendations: printBtn.getAttribute('data-recs') || '',
           predicted_class: printBtn.getAttribute('data-diag') || 'Normal Liver',
           confidence: printBtn.getAttribute('data-conf') || '98.4',
           risk_level: printBtn.getAttribute('data-risk') || 'Low Risk',

@@ -3,7 +3,7 @@
  * Ultra-fast, non-blocking mobile service worker
  */
 
-const CACHE_NAME = 'livsensi-v2';
+const CACHE_NAME = 'livsensi-v3';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
